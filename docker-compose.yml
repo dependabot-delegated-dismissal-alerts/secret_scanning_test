@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Database credentials
+      - DATABASE_URL=postgresql://appuser:MyP@ssw0rd123@db:5432/appdb
+      - DB_PASSWORD=SuperSecretDbPassword123!
+      
+      # API Keys
+      - API_KEY=sk_live_1234567890abcdefghijklmnopqrstuvwxyz
+      - STRIPE_SECRET=sk_live_abcdefghijklmnopqrstuvwxyz1234567890
+      
+      # JWT Configuration
+      - JWT_SECRET=my-jwt-secret-key-that-should-be-in-vault
+      
+      # AWS Credentials
+      - AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+      - AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+      
+      # Third-party services
+      - SENDGRID_API_KEY=SG.1234567890.abcdefghijklmnopqrstuvwxyz
+      - SLACK_TOKEN=xoxb-1234567890-abcdefghijklmnopqrstuvwx
+      
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=appuser
+      - POSTGRES_PASSWORD=MyP@ssw0rd123
+      - POSTGRES_DB=appdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    command: redis-server --requirepass MyRedisP@ssw0rd123
+    ports:
+      - "6379:6379"
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - SSL_CERTIFICATE_PASSWORD=MySSLCertP@ss123
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+
+volumes:
+  postgres_data:
