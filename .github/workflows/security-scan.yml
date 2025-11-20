@@ -1,0 +1,32 @@
+name: Security Scanning
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly scan
+
+jobs:
+  secret-scan-info:
+    name: Secret Scanning Information
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Display info
+      run: |
+        echo "🔒 Secret Scanning Test Repository"
+        echo "This repository contains test secrets for GitHub Secret Scanning"
+        echo ""
+        echo "Expected alerts for:"
+        echo "- AWS credentials"
+        echo "- GitHub tokens"
+        echo "- API keys (Stripe, SendGrid, etc.)"
+        echo "- Database passwords"
+        echo "- OAuth secrets"
+        echo "- JWT secrets"
+        echo ""
+        echo "View alerts in: Security > Secret scanning"
